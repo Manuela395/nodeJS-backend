@@ -1,0 +1,108 @@
+# ===============================
+# 🐍 PYTHON / FASTAPI BACKEND
+# ===============================
+
+# Archivos y carpetas del entorno virtual
+.venv/
+venv/
+env/
+ENV/
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.pdb
+*.py.class
+
+# Configuración del intérprete de VSCode / PyCharm
+.vscode/
+.idea/
+*.code-workspace
+
+# ===============================
+# ⚙️ DEPENDENCIAS Y ENTORNOS
+# ===============================
+# Archivos generados automáticamente
+Pipfile
+Pipfile.lock
+poetry.lock
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+MANIFEST
+
+# ===============================
+# 🔐 CONFIGURACIONES SENSIBLES
+# ===============================
+# Variables de entorno
+.env
+.env.*
+!.env.example  # Puedes mantener un ejemplo vacío
+
+# ===============================
+# 🗄️ BASE DE DATOS Y MIGRACIONES
+# ===============================
+# SQLite, logs, backups
+*.db
+*.sqlite3
+*.bak
+*.sql
+
+# Carpeta de migraciones (si usas Alembic o similar)
+migrations/
+alembic/
+alembic.ini
+
+# ===============================
+# 🧪 TESTS Y RESULTADOS
+# ===============================
+.coverage
+htmlcov/
+.tox/
+nosetests.xml
+test-results/
+.pytest_cache/
+junit*.xml
+.coverage.*
+
+# ===============================
+# 📦 ARCHIVOS TEMPORALES / LOGS
+# ===============================
+*.log
+*.tmp
+*.temp
+*.out
+*.err
+logs/
+tmp/
+cache/
+__temp__/
+.sentry*
+
+# ===============================
+# 🧰 HERRAMIENTAS Y DOCKER
+# ===============================
+# Docker
+docker-compose.override.yml
+docker-compose.local.yml
+*.pid
+*.sock
+
+# ===============================
+# 🧠 ENTORNOS DE DESARROLLO
+# ===============================
+# Configs locales de usuarios
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ===============================
+# 🧑‍💻 ARCHIVOS ESPECÍFICOS DE TU PROYECTO
+# ===============================
+# Si tienes carpetas generadas automáticamente (por ejemplo para APIs)
+__build__/
+generated/
+notebooks/
