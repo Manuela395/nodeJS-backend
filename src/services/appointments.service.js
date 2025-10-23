@@ -1,32 +1,32 @@
-import { Appointment } from "../models/index.js";
+import { Appointment, User } from "../models/index.js";
 
-// Obtener todas las citas
 export async function getAllAppointments() {
-  return await Appointment.findAll();
+  return await Appointment.findAll({
+    include: [
+      { model: User, as: "doctor", attributes: ["id", "name", "email"] },
+      { model: User, as: "patient", attributes: ["id", "name", "email"] },
+    ],
+  });
 }
 
-// Obtener una cita por ID
 export async function getAppointmentById(id) {
-  return await Appointment.findByPk(id);
+  const a = await Appointment.findByPk(id);
+  if (!a) throw new Error("NOT_FOUND");
+  return a;
 }
 
-// Crear una cita
 export async function createAppointment(data) {
   return await Appointment.create(data);
 }
 
-// Actualizar una cita
 export async function updateAppointment(id, data) {
-  const appointment = await Appointment.findByPk(id);
-  if (!appointment) return null;
-  await appointment.update(data);
-  return appointment;
+  const a = await getAppointmentById(id);
+  await a.update(data);
+  return a;
 }
 
-// Eliminar una cita
 export async function deleteAppointment(id) {
-  const appointment = await Appointment.findByPk(id);
-  if (!appointment) return null;
-  await appointment.destroy();
-  return appointment;
+  const a = await getAppointmentById(id);
+  await a.destroy();
+  return true;
 }

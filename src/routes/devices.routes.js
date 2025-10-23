@@ -1,28 +1,20 @@
 import { Router } from "express";
 import {
+  listDevices,
+  getDevice,
   createDeviceController,
   updateDeviceController,
-  getAllDevicesController,
-  getDeviceByIdController,
   deleteDeviceController,
 } from "../controllers/devices.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js"; // proteger rutas si quieres
+import { requiredAuth } from "../middleware/auth.middleware.js";
 
-const r = Router();
+const router = Router();
 
-// Crear dispositivo
-r.post("/create", requireAuth, createDeviceController);
+router.get("/", requiredAuth, listDevices);
+router.get("/:id", requiredAuth, getDevice);
+router.post("/", requiredAuth, createDeviceController);
+router.put("/:id", requiredAuth, updateDeviceController);
+router.delete("/:id", requiredAuth, deleteDeviceController);
 
-// Editar dispositivo
-r.put("/update", requireAuth, updateDeviceController);
+export default router;
 
-// Obtener todos
-r.get("/getAll", requireAuth, getAllDevicesController);
-
-// Obtener por id
-r.get("/get/:id", requireAuth, getDeviceByIdController);
-
-// Eliminar por id
-r.delete("/delete/:id", requireAuth, deleteDeviceController);
-
-export default r;

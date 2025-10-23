@@ -6,13 +6,13 @@ import {
   updateClinicalController,
   deleteClinicalController,
 } from "../controllers/clinical.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { requiredAuth } from "../middleware/auth.middleware.js";
 
 const r = Router();
-r.post("/create", requireAuth, createClinicalController);
-r.get("/getAll", requireAuth, getAllClinicalsController);
-r.get("/get/:id", requireAuth, getClinicalByIdController);
-r.put("/update", requireAuth, updateClinicalController);
-r.delete("/delete/:id", requireAuth, deleteClinicalController);
+r.post("/create", requiredAuth, createClinicalController);
+r.get("/getAll", requiredAuth, getAllClinicalsController);
+r.get("/get/:id", requiredAuth, getClinicalByIdController);
+r.put("/update", requiredAuth, updateClinicalController);
+r.delete("/delete/:id", requiredAuth, deleteClinicalController);
 
 export default r;

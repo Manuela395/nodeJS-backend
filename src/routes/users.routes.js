@@ -10,8 +10,8 @@ import { requiredAuth } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
+router.post("/register", registerController);
 // Rutas protegidas (solo usuarios autenticados)
-router.use(requiredAuth);
 
 router.post("/register", registerController);
 router.get("/", getUsersController);
@@ -20,5 +20,6 @@ router.put("/:id", updateUserController);
 router.delete("/:id", deleteUserController);
 
 export default router;
+
 
 

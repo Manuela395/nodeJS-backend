@@ -1,6 +1,5 @@
 import { Router } from "express";
 import authRoutes from "./auth.routes.js";
-//import devRoutes from "/dev.routes.js";
 import userRoutes from "./users.routes.js";
 import roleRoutes from "./roles.routes.js";
 import devicesRoutes from "./devices.routes.js";

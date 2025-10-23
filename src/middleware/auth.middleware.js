@@ -1,17 +1,27 @@
 import { verify } from "../_helpers/jwt.js";
 import { unauthorized } from "../_helpers/response_data.js";
 
-export function requireAuth(req, res, next) {
-  const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
-
-  if (!token) return unauthorized(res, "NO_TOKEN");
-
+// Middleware para verificar JWT
+export function requiredAuth(req, res, next) {
   try {
-    req.user = verify(token);
+    const header = req.headers.authorization || "";
+
+    // El token debe venir como: "Bearer <token>"
+    if (!header.startsWith("Bearer ")) {
+      return unauthorized(res, "NO_TOKEN");
+    }
+
+    const token = header.split(" ")[1];
+    if (!token) return unauthorized(res, "NO_TOKEN");
+
+    // Verificar token JWT
+    const decoded = verify(token);
+    req.user = decoded;
+
     return next();
-  } catch {
+  } catch (err) {
     return unauthorized(res, "INVALID_TOKEN");
   }
 }
+
 

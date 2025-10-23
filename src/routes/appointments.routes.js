@@ -1,11 +1,20 @@
 import { Router } from "express";
-import { createAppointmentController, getAllAppointmentsController, updateAppointmentController, deleteAppointmentController } from "../controllers/appointments.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import {
+  listAppointments,
+  getAppointment,
+  createAppointmentController,
+  updateAppointmentController,
+  deleteAppointmentController,
+} from "../controllers/appointments.controller.js";
+import { requiredAuth } from "../middleware/auth.middleware.js";
 
-const r = Router();
-r.post("/create", requireAuth, createAppointmentController);
-r.get("/getAll", requireAuth, getAllAppointmentsController);
-r.put("/update", requireAuth, updateAppointmentController);
-r.delete("/delete/:id", requireAuth, deleteAppointmentController);
+const router = Router();
 
-export default r;
+router.get("/", requiredAuth, listAppointments);
+router.get("/:id", requiredAuth, getAppointment);
+router.post("/", requiredAuth, createAppointmentController);
+router.put("/:id", requiredAuth, updateAppointmentController);
+router.delete("/:id", requiredAuth, deleteAppointmentController);
+
+export default router;
+

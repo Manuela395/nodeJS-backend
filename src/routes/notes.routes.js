@@ -6,12 +6,12 @@ import {
   updateNoteController,
   deleteNoteController,
 } from "../controllers/notes.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { requiredAuth } from "../middleware/auth.middleware.js";
 
 const r = Router();
-r.post("/create", requireAuth, createNoteController);
-r.get("/getAll", requireAuth, getAllNotesController);
-r.put("/update", requireAuth, updateNoteController);
-r.delete("/delete/:id", requireAuth, deleteNoteController);
+r.post("/create", requiredAuth, createNoteController);
+r.get("/getAll", requiredAuth, getAllNotesController);
+r.put("/update", requiredAuth, updateNoteController);
+r.delete("/delete/:id", requiredAuth, deleteNoteController);
 
 export default r;

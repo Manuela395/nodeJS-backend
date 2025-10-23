@@ -1,46 +1,34 @@
-// src/services/clinical.service.js
-import { ClinicalRegister, Appointment } from "../models/index.js";
+import { ClinicalRegister } from "../models/index.js";
 
-export async function createClinical({ appointment_id, smoker, drinker, congenital_diseases, allergies, height_cm, weight_kg, practice_sport, consult_type }) {
-  if (!appointment_id) throw new Error("APPOINTMENT_ID_REQUIRED");
-  const appt = await Appointment.findByPk(appointment_id);
-  if (!appt) throw new Error("APPOINTMENT_NOT_FOUND");
-
-  const clinical = await ClinicalRegister.create({
-    appointment_id,
-    smoker,
-    drinker,
-    congenital_diseases,
-    allergies,
-    height_cm,
-    weight_kg,
-    practice_sport,
-    consult_type,
-  });
-  return clinical.toJSON();
+// Crear registro clínico
+export async function createClinical(data) {
+  return await ClinicalRegister.create(data);
 }
 
+// Obtener todos los registros clínicos
 export async function getAllClinicals() {
-  return (await ClinicalRegister.findAll({ order: [["id","ASC"]] })).map((c) => c.toJSON());
+  return await ClinicalRegister.findAll();
 }
 
+// Obtener un registro clínico por ID
 export async function getClinicalById(id) {
-  const c = await ClinicalRegister.findByPk(id);
-  return c ? c.toJSON() : null;
+  const record = await ClinicalRegister.findByPk(id);
+  if (!record) throw new Error("CLINICAL_NOT_FOUND");
+  return record;
 }
 
-export async function updateClinical({ id, ...payload }) {
-  if (!id) throw new Error("ID_REQUIRED");
-  const c = await ClinicalRegister.findByPk(id);
-  if (!c) throw new Error("CLINICAL_NOT_FOUND");
-  Object.assign(c, payload);
-  await c.save();
-  return c.toJSON();
+// Actualizar registro clínico
+export async function updateClinical(id, data) {
+  const record = await ClinicalRegister.findByPk(id);
+  if (!record) throw new Error("CLINICAL_NOT_FOUND");
+  await record.update(data);
+  return record;
 }
 
+// Eliminar registro clínico
 export async function deleteClinical(id) {
-  const c = await ClinicalRegister.findByPk(id);
-  if (!c) throw new Error("CLINICAL_NOT_FOUND");
-  await c.destroy();
+  const record = await ClinicalRegister.findByPk(id);
+  if (!record) throw new Error("CLINICAL_NOT_FOUND");
+  await record.destroy();
   return true;
 }
