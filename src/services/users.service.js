@@ -1,10 +1,21 @@
 import { Op } from "sequelize";
-import { User, Role } from "../models/index.js";
+import { User, Role, UserRole } from "../models/index.js";
 import { hash } from "../_helpers/password.js";
+import { sign } from "../_helpers/jwt.js";
 
-// 🔹 Crear usuario con rol asignado
+// Crear usuario con rol asignado
 export async function createUser(data) {
-  const { name, last_name, gender, birthdate, phone, identification, email, password, roles } = data;
+  const {
+    name,
+    last_name,
+    gender,
+    birthdate,
+    phone,
+    identification,
+    email,
+    password,
+    roles,
+  } = data;
 
   // Validar si ya existe un usuario con el mismo email o identificación
   const existingUser = await User.findOne({
@@ -14,14 +25,23 @@ export async function createUser(data) {
   });
   if (existingUser) throw new Error("USER_EXISTS");
 
-  // Buscar rol principal
-  const role = await Role.findOne({ where: { code: roles[0] } });
+  // Normalizar el rol a minúsculas
+  const rolesLower = roles.map((r) => r.toLowerCase());
+
+  // Buscar el rol principal
+  const role = await Role.findOne({ where: { code: rolesLower[0] } });
   if (!role) throw new Error("ROLE_NOT_FOUND");
 
-  // Encriptar contraseña
-  const password_hash = await hash(password);
+  // Si el rol requiere contraseña, encriptarla
+  let password_hash = null;
+  const rolesRequierenPassword = ["admin", "admin_aux", "doc"];
 
-  // Crear usuario
+  if (rolesRequierenPassword.includes(rolesLower[0])) {
+    if (!password) throw new Error("PASSWORD_REQUIRED");
+    password_hash = await hash(password);
+  }
+
+  // Crear usuario principal
   const newUser = await User.create({
     role_id: role.id,
     name,
@@ -31,17 +51,28 @@ export async function createUser(data) {
     phone,
     identification,
     email,
-    password_hash,
+    password_hash, // puede ser null si es paciente
     is_active: true,
   });
 
-  // 🔸 Ya no se usa addRoles(), porque ahora el rol principal se asigna vía role_id.
-  // Si en el futuro quisieras múltiples roles, podrías reactivar esta parte con un join table.
+  // Registrar la relación en la tabla user_roles (aunque ya tenga role_id)
+  await UserRole.create({
+    user_id: newUser.id,
+    role_id: role.id,
+  });
 
-  return newUser;
+  // ✅ Generar token JWT
+  const token = sign({
+    id: newUser.id,
+    email: newUser.email,
+    role: role.code,
+  });
+
+  // ✅ Retornar usuario y token
+  return { user: newUser, token };
 }
 
-// 🔹 Buscar usuario por login
+ // 🔹 Buscar usuario por login (email o identificación)
 export async function findByLogin(login) {
   return await User.findOne({
     where: {
@@ -56,6 +87,8 @@ export async function findByLogin(login) {
     ],
   });
 }
+
+
 
 // 🔹 Listar todos los usuarios
 export async function getAllUsers() {
@@ -75,8 +108,8 @@ export async function getAllUsers() {
       "email",
       "identification",
       "is_active",
-      "createdAt",
-      "updatedAt",
+      "created_at",
+      "updated_at",
     ],
   });
   return users;
@@ -96,15 +129,31 @@ export async function getUserById(id) {
 }
 
 // 🔹 Actualizar usuario
-export async function updateUser(id, data) {
+export async function updateUser(id, data = {}) {
   const user = await User.findByPk(id);
   if (!user) throw new Error("USER_NOT_FOUND");
 
   // Si se envía un nuevo rol
-  if (data.roles && data.roles.length > 0) {
+  if (Array.isArray(data.roles) && data.roles.length > 0) {
     const role = await Role.findOne({ where: { code: data.roles[0] } });
     if (role) data.role_id = role.id;
+
+    // 🔸 Validar contraseñas según el nuevo rol
+    const rolesWithLogin = ["admin", "admin_aux", "doc"];
+    if (rolesWithLogin.includes(role.code)) {
+      if (data.password) {
+        data.password_hash = await hash(data.password);
+      } else if (!user.password_hash) {
+        throw new Error("PASSWORD_REQUIRED");
+      }
+    } else {
+      // Si el nuevo rol no requiere contraseña, la removemos
+      data.password_hash = null;
+    }
   }
+
+  // Evitar actualizar directamente el campo `password`
+  delete data.password;
 
   await user.update(data);
   return user;
@@ -118,3 +167,4 @@ export async function deleteUser(id) {
   await user.destroy();
   return true;
 }
+

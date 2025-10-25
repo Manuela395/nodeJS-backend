@@ -16,20 +16,26 @@ import {
 } from "../services/users.service.js";
 import { registerSchema } from "../_helpers/validators.js";
 
-// Crear usuario
+
+// Registrar nuevo usuario
 export async function registerController(req, res) {
   try {
     const { value, error } = registerSchema.validate(req.body, {
       abortEarly: false,
     });
     if (error) return badReq(res, "VALIDATION", error.details);
-    const user = await createUser(value);
-    return created(res, { user });
+
+    const { user, token } = await createUser(value);
+
+    return created(res, { user, token }); // ⬅️ Devuelve el token aquí
   } catch (e) {
     if (e.message === "USER_EXISTS") return conflict(res, "USER_EXISTS");
+    if (e.message === "ROLE_NOT_FOUND") return badReq(res, "ROLE_NOT_FOUND");
+    if (e.message === "PASSWORD_REQUIRED") return badReq(res, "PASSWORD_REQUIRED");
     return serverErr(res, e);
   }
 }
+
 
 // Listar usuarios
 export async function getUsersController(req, res) {

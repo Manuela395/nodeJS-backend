@@ -1,4 +1,5 @@
 import { sequelize } from "../_config/database.js";
+
 import UserModel from "./user.model.js";
 import RoleModel from "./role.model.js";
 import UserRoleModel from "./userRole.model.js";
@@ -10,9 +11,9 @@ import AlertModel from "./alert.model.js";
 import NoteModel from "./note.model.js";
 import DeviceModel from "./device.model.js";
 
-
-
+// ==============================
 // Inicialización de modelos
+// ==============================
 export const Role = RoleModel(sequelize);
 export const User = UserModel(sequelize);
 export const UserRole = UserRoleModel(sequelize);
@@ -24,22 +25,41 @@ export const Alert = AlertModel(sequelize);
 export const Note = NoteModel(sequelize);
 export const Device = DeviceModel(sequelize);
 
+// ==============================
+// Relaciones principales
+// ==============================
 
-// Roles ↔ Usuarios
-
+// 🔹 Roles ↔ Usuarios (rol principal)
 Role.hasMany(User, {
   foreignKey: "role_id",
   onDelete: "RESTRICT",
   onUpdate: "CASCADE",
-  as: "users", // Evita conflictos
+  as: "users",
 });
 User.belongsTo(Role, {
   as: "role",
   foreignKey: "role_id",
 });
 
+// 🔹 Relación opcional: Roles secundarios (tabla intermedia user_roles)
+User.belongsToMany(Role, {
+  through: UserRole,
+  foreignKey: "user_id",
+  otherKey: "role_id",
+  as: "extraRoles",
+});
+Role.belongsToMany(User, {
+  through: UserRole,
+  foreignKey: "role_id",
+  otherKey: "user_id",
+  as: "usersExtraRoles",
+});
 
-// Usuarios ↔ Citas (Appointments)
+// ==============================
+// Relaciones clínicas
+// ==============================
+
+// Usuarios ↔ Citas
 User.hasMany(Appointment, {
   foreignKey: "user_id_doctor",
   as: "doctorAppointments",
@@ -59,8 +79,7 @@ Appointment.belongsTo(User, {
   foreignKey: "user_id_patient",
 });
 
-
-// Registros clínicos ↔ Citas
+// Citas ↔ Registros clínicos
 Appointment.hasOne(ClinicalRegister, {
   foreignKey: "appointment_id",
   onDelete: "CASCADE",
@@ -71,8 +90,7 @@ ClinicalRegister.belongsTo(Appointment, {
   as: "appointment",
 });
 
-
-// Sesiones ECG ↔ Registros clínicos
+// Registros clínicos ↔ Sesiones ECG
 ClinicalRegister.hasMany(ECGSession, {
   foreignKey: "clinical_register_id",
   onDelete: "CASCADE",
@@ -83,9 +101,7 @@ ECGSession.belongsTo(ClinicalRegister, {
   as: "clinicalRegister",
 });
 
-
-// Sesiones ECG ↔ Dispositivos
-
+// Dispositivos ↔ Sesiones ECG
 Device.hasMany(ECGSession, {
   foreignKey: "device_id",
   onDelete: "RESTRICT",
@@ -96,9 +112,7 @@ ECGSession.belongsTo(Device, {
   as: "device",
 });
 
-
-// Sesiones ECG ↔ Citas
-
+// Citas ↔ Sesiones ECG
 Appointment.hasMany(ECGSession, {
   foreignKey: "appointment_id",
   onDelete: "CASCADE",
@@ -109,9 +123,7 @@ ECGSession.belongsTo(Appointment, {
   as: "appointment",
 });
 
-
-// Lecturas ECG ↔ Sesiones ECG
-
+// Sesiones ECG ↔ Lecturas
 ECGSession.hasMany(ECGReading, {
   foreignKey: "ecg_session_id",
   onDelete: "CASCADE",
@@ -122,9 +134,7 @@ ECGReading.belongsTo(ECGSession, {
   as: "ecgSession",
 });
 
-
-// Alertas ↔ Lecturas ECG
-
+// Lecturas ↔ Alertas
 ECGReading.hasMany(Alert, {
   foreignKey: "ecg_reading_id",
   onDelete: "CASCADE",
@@ -135,13 +145,11 @@ Alert.belongsTo(ECGReading, {
   as: "ecgReading",
 });
 
-
-//  Notas ↔ Citas
-
+// Citas ↔ Notas
 Appointment.hasMany(Note, {
   foreignKey: "appointment_id",
   onDelete: "CASCADE",
-  as: "appointmentNotes", // evita colisión con "notes"
+  as: "appointmentNotes",
 });
 Note.belongsTo(Appointment, {
   foreignKey: "appointment_id",

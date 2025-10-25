@@ -1,16 +1,24 @@
 import Joi from "joi";
 
 export const registerSchema = Joi.object({
-  name: Joi.string().trim().min(2).required(),
-  last_name: Joi.string().optional(),
-  identification: Joi.string().trim().min(3).required().disallow(""),
-  gender: Joi.string().valid("M", "F").optional(),
-  birthdate: Joi.date().optional(),
-  phone: Joi.string().optional(),
-  email: Joi.string().trim().email().required().disallow(""),
-  password: Joi.string().min(6).required().disallow(""),
-  roles: Joi.array().items(Joi.string().trim().disallow("")).min(1),
+  name: Joi.string().min(2).max(100).required(),
+  last_name: Joi.string().min(2).max(100).required(),
+  gender: Joi.string().valid("M", "F").required(),
+  birthdate: Joi.date().required(),
+  phone: Joi.string().min(7).max(15).required(),
+  identification: Joi.string().min(4).max(30).required(),
+  email: Joi.string().email().required(),
+  password: Joi.when("roles", {
+    is: Joi.array().items(Joi.string().valid("pac")).length(1),
+    then: Joi.optional(), // paciente no necesita contraseña
+    otherwise: Joi.string().min(6).required(), // admin, doc, etc. sí
+  }),
+  roles: Joi.array()
+    .items(Joi.string().valid("admin", "admin_aux", "doc", "pac"))
+    .min(1)
+    .required(),
 });
+
 
 export const loginSchema = Joi.object({
   login: Joi.string().trim().required().disallow(""),
