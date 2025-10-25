@@ -16,18 +16,15 @@ import {
 } from "../services/users.service.js";
 import { registerSchema } from "../_helpers/validators.js";
 
-
 // Registrar nuevo usuario
 export async function registerController(req, res) {
   try {
-    const { value, error } = registerSchema.validate(req.body, {
-      abortEarly: false,
-    });
+    const { value, error } = registerSchema.validate(req.body, { abortEarly: false });
     if (error) return badReq(res, "VALIDATION", error.details);
 
     const { user, token } = await createUser(value);
 
-    return created(res, { user, token }); // ⬅️ Devuelve el token aquí
+    return created(res, { user, token });
   } catch (e) {
     if (e.message === "USER_EXISTS") return conflict(res, "USER_EXISTS");
     if (e.message === "ROLE_NOT_FOUND") return badReq(res, "ROLE_NOT_FOUND");
@@ -35,7 +32,6 @@ export async function registerController(req, res) {
     return serverErr(res, e);
   }
 }
-
 
 // Listar usuarios
 export async function getUsersController(req, res) {
@@ -47,7 +43,7 @@ export async function getUsersController(req, res) {
   }
 }
 
-// Obtener usuario por id
+// Obtener usuario por ID
 export async function getUserController(req, res) {
   try {
     const user = await getUserById(req.params.id);
@@ -65,6 +61,7 @@ export async function updateUserController(req, res) {
     return ok(res, { user });
   } catch (e) {
     if (e.message === "USER_NOT_FOUND") return notFound(res, "USER_NOT_FOUND");
+    if (e.message === "PASSWORD_REQUIRED") return badReq(res, "PASSWORD_REQUIRED");
     return serverErr(res, e);
   }
 }

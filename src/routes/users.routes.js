@@ -20,6 +20,3 @@ router.put("/:id", updateUserController);
 router.delete("/:id", deleteUserController);
 
 export default router;
-
-
-

@@ -26,7 +26,7 @@ export default (sequelize) => {
       },
       password_hash: {
         type: DataTypes.STRING(200),
-        allowNull: false,
+        allowNull: true, // ✅ ahora puede ser null para pacientes
       },
       name: {
         type: DataTypes.STRING(120),

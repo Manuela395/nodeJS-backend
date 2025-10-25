@@ -167,4 +167,3 @@ export async function deleteUser(id) {
   await user.destroy();
   return true;
 }
-

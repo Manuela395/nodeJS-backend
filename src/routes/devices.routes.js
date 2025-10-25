@@ -7,14 +7,17 @@ import {
   deleteDeviceController,
 } from "../controllers/devices.controller.js";
 import { requiredAuth } from "../middleware/auth.middleware.js";
+import { checkRole } from "../middleware/roles.middleware.js";
 
 const router = Router();
 
-router.get("/", requiredAuth, listDevices);
-router.get("/:id", requiredAuth, getDevice);
-router.post("/", requiredAuth, createDeviceController);
-router.put("/:id", requiredAuth, updateDeviceController);
-router.delete("/:id", requiredAuth, deleteDeviceController);
+// Todas las rutas de dispositivos requieren un token válido y rol de 'admin'
+router.use(requiredAuth, checkRole(["admin"]));
+
+router.get("/", listDevices);
+router.post("/", createDeviceController);
+router.get("/:id", getDevice);
+router.put("/:id", updateDeviceController);
+router.delete("/:id", deleteDeviceController);
 
 export default router;
-

@@ -8,17 +8,22 @@ export const registerSchema = Joi.object({
   phone: Joi.string().min(7).max(15).required(),
   identification: Joi.string().min(4).max(30).required(),
   email: Joi.string().email().required(),
-  password: Joi.when("roles", {
-    is: Joi.array().items(Joi.string().valid("pac")).length(1),
-    then: Joi.optional(), // paciente no necesita contraseña
-    otherwise: Joi.string().min(6).required(), // admin, doc, etc. sí
+
+  password: Joi.alternatives().conditional("roles", {
+    switch: [
+      {
+        is: Joi.array().items(Joi.string().valid("pac")).min(1),
+        then: Joi.any().optional().allow(null, ""),
+      },
+    ],
+    otherwise: Joi.string().min(6).required(),
   }),
+
   roles: Joi.array()
     .items(Joi.string().valid("admin", "admin_aux", "doc", "pac"))
     .min(1)
     .required(),
 });
-
 
 export const loginSchema = Joi.object({
   login: Joi.string().trim().required().disallow(""),

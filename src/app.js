@@ -20,7 +20,7 @@ app.use("/api", apiRoutes);
     console.log("Conexión a la base de datos establecida");
 
     // 🔹 Sincronizar modelos
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
     console.log("Tablas sincronizadas correctamente");
 
     // 🔹 Crear roles base si no existen
