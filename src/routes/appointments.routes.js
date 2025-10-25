@@ -6,15 +6,18 @@ import {
   updateAppointmentController,
   deleteAppointmentController,
 } from "../controllers/appointments.controller.js";
-import { requiredAuth } from "../middleware/auth.middleware.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
+import { checkRole } from "../middleware/roles.middleware.js";
 
 const router = Router();
 
-router.get("/", requiredAuth, listAppointments);
-router.get("/:id", requiredAuth, getAppointment);
-router.post("/", requiredAuth, createAppointmentController);
-router.put("/:id", requiredAuth, updateAppointmentController);
-router.delete("/:id", requiredAuth, deleteAppointmentController);
+// Todas las rutas de citas requieren un token válido y rol de 'admin_aux'
+router.use(verifyToken, checkRole(["admin_aux"]));
+
+router.get("/", listAppointments);
+router.get("/:id", getAppointment);
+router.post("/register", createAppointmentController);
+router.put("/:id", updateAppointmentController);
+router.delete("/:id", deleteAppointmentController);
 
 export default router;
-

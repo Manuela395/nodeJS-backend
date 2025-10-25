@@ -6,13 +6,18 @@ import {
   updateECGSessionController,
   deleteECGSessionController,
 } from "../controllers/ecgSessions.controller.js";
-import { requiredAuth } from "../middleware/auth.middleware.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
+import { checkRole } from "../middleware/roles.middleware.js";
 
-const r = Router();
-r.post("/create", requiredAuth, createECGSessionController);
-r.get("/getAll", requiredAuth, getAllECGSessionsController);
-r.get("/get/:id", requiredAuth, getECGSessionByIdController);
-r.put("/update", requiredAuth, updateECGSessionController);
-r.delete("/delete/:id", requiredAuth, deleteECGSessionController);
+const router = Router();
 
-export default r;
+// Todas las rutas de sesiones ECG requieren un token válido y rol de 'doc'
+router.use(verifyToken, checkRole(["doc"]));
+
+router.post("/", createECGSessionController);
+router.get("/", getAllECGSessionsController);
+router.get("/:id", getECGSessionByIdController);
+router.put("/:id", updateECGSessionController);
+router.delete("/:id", deleteECGSessionController);
+
+export default router;

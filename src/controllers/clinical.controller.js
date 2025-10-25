@@ -33,7 +33,7 @@ export async function getClinicalByIdController(req, res) {
 
 export async function updateClinicalController(req, res) {
   try {
-    const c = await updateClinical(req.body);
+    const c = await updateClinical(req.params.id, req.body);
     return ok(res, { clinical: c });
   } catch (e) {
     if (e.message === "ID_REQUIRED") return badReq(res, e.message);

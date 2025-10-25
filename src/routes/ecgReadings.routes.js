@@ -6,13 +6,18 @@ import {
   updateECGReadingController,
   deleteECGReadingController,
 } from "../controllers/ecgReadings.controller.js";
-import { requiredAuth } from "../middleware/auth.middleware.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
+import { checkRole } from "../middleware/roles.middleware.js";
 
-const r = Router();
-r.post("/create", requiredAuth, createECGReadingController);
-r.get("/getAll", requiredAuth, getAllECGReadingsController);
-r.get("/get/:id", requiredAuth, getECGReadingByIdController);
-r.put("/update", requiredAuth, updateECGReadingController);
-r.delete("/delete/:id", requiredAuth, deleteECGReadingController);
+const router = Router();
 
-export default r;
+// Todas las rutas de lecturas ECG requieren un token válido y rol de 'doc'
+router.use(verifyToken, checkRole(["doc"]));
+
+router.post("/register", createECGReadingController);
+router.get("/", getAllECGReadingsController);
+router.get("/:id", getECGReadingByIdController);
+router.put("/:id", updateECGReadingController);
+router.delete("/:id", deleteECGReadingController);
+
+export default router;

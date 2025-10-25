@@ -6,13 +6,18 @@ import {
   updateClinicalController,
   deleteClinicalController,
 } from "../controllers/clinical.controller.js";
-import { requiredAuth } from "../middleware/auth.middleware.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
+import { checkRole } from "../middleware/roles.middleware.js";
 
-const r = Router();
-r.post("/create", requiredAuth, createClinicalController);
-r.get("/getAll", requiredAuth, getAllClinicalsController);
-r.get("/get/:id", requiredAuth, getClinicalByIdController);
-r.put("/update", requiredAuth, updateClinicalController);
-r.delete("/delete/:id", requiredAuth, deleteClinicalController);
+const router = Router();
 
-export default r;
+// Todas las rutas de registros clínicos requieren un token válido y rol de 'doc'
+router.use(verifyToken, checkRole(["doc"]));
+
+router.post("/register", createClinicalController);
+router.get("/", getAllClinicalsController);
+router.get("/:id", getClinicalByIdController);
+router.put("/:id", updateClinicalController);
+router.delete("/:id", deleteClinicalController);
+
+export default router;

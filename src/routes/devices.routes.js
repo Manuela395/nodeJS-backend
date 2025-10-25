@@ -6,13 +6,13 @@ import {
   updateDeviceController,
   deleteDeviceController,
 } from "../controllers/devices.controller.js";
-import { requiredAuth } from "../middleware/auth.middleware.js";
+import { verifyToken } from "../middleware/auth.middleware.js";
 import { checkRole } from "../middleware/roles.middleware.js";
 
 const router = Router();
 
 // Todas las rutas de dispositivos requieren un token válido y rol de 'admin'
-router.use(requiredAuth, checkRole(["admin"]));
+router.use(verifyToken, checkRole(["admin"]));
 
 router.get("/", listDevices);
 router.post("/", createDeviceController);
